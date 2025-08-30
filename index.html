@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relationship Timeline</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #121212;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #ff0080, #7928CA);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .timeline-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background: linear-gradient(90deg, #ff0080, #7928CA);
+            color: white;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .relationship-cell {
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            transition: all 0.5s ease;
+        }
+
+        .relationship-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .image-container {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid #ff0080;
+            transition: all 0.5s ease;
+        }
+
+        .relationship-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: filter 2s ease, transform 0.5s ease;
+        }
+
+        .text-content {
+            flex: 1;
+        }
+
+        .relationship-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #ff0080;
+        }
+
+        .relationship-description {
+            font-size: 0.9em;
+            line-height: 1.4;
+            opacity: 0.8;
+        }
+
+        /* Visual Effects */
+        .glow-effect {
+            box-shadow: 0 0 20px #ff0080, 0 0 40px #ff0080;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 10px #ff0080; }
+            to { box-shadow: 0 0 30px #ff0080, 0 0 60px #ff0080; }
+        }
+
+        .hue-shift {
+            filter: hue-rotate(180deg) saturate(200%);
+        }
+
+        .saturation-change {
+            filter: saturate(0.3);
+        }
+
+        .voice-indicator {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            background: #7928CA;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .voice-active {
+            opacity: 1;
+            animation: pulse 1s infinite;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .relationship-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .image-container {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My Relationship Timeline</h1>
+        
+        <table class="timeline-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Ex Name</th>
+                    <th>Period</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="relationships-body">
+                <!-- Relationships will be populated by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Relationship data
+        const relationships = [
+            {
+                number: 1,
+                name: "Grade 9 First Ex",
+                period: "Senior High",
+                description: "My first serious relationship during senior high school.",
+                status: "Broke Up"
+            },
+            {
+                number: 2,
+                name: "Grade 12 Second Ex",
+                period: "College LPU",
+                description: "Relationship during college years at Lyceum of the Philippines University.",
+                status: "Ended Amicably"
+            },
+            {
+                number: 3,
+                name: "Self Love Ex",
+                period: "Post-Graduation",
+                description: "Focused on self-love and personal growth after graduation.",
+                status: "Growth Phase"
+            },
+            {
+                number: 4,
+                name: "Can't Move On Ex",
+                period: "Early 20s",
+                description: "Struggled with moving on from previous relationships, considered a red flag.",
+                status: "Learning Experience"
+            },
+            {
+                number: 5,
+                name: "Intramuros Ex",
+                period: "Mid 20s",
+                description: "Met someone while studying in Intramuros who was already in a relationship.",
+                status: "Complicated"
+            },
+            {
+                number: 6,
+                name: "Laundaria Ex",
+                period: "Late 20s",
+                description: "Met at a laundromat, she was studying nursing at PLM.",
+                status: "Brief Connection"
+            },
+            {
+                number: 7,
+                name: "Whiskey Incident Ex",
+                period: "Late 20s",
+                description: "Confessed feelings over whiskey, door slammed shut unexpectedly.",
+                status: "Regretful Moment"
+            },
+            {
+                number: 8,
+                name: "Freedom Wall Bully Ex",
+                period: "College Years",
+                description: "Was bullied on a freedom wall due to relationship complications.",
+                status: "Painful Memory"
+            },
+            {
+                number: 9,
+                name: "Z-Axis Ex",
+                period: "Polygamy Era",
+                description: "Complex relationship involving bigamy and polygamy concepts.",
+                status: "Eye-Opening"
+            },
+            {
+                number: 10,
+                name: "UE Stranger Ex",
+                period: "Recent",
+                description: "Met someone at UE who remained a stranger, led to friendzone experience.",
+                status: "Moving Forward"
+            }
+        ];
+
+        // Initialize speech synthesis
+        const synth = window.speechSynthesis;
+
+        // Function to create relationship row
+        function createRelationshipRow(rel) {
+            return `
+                <tr>
+                    <td>${rel.number}</td>
+                    <td>
+                        <div class="relationship-cell" onclick="toggleEffects(${rel.number})">
+                            <div class="relationship-content">
+                                <div class="image-container ${rel.number === 9 ? 'glow-effect' : ''}">
+                                    <img src="https://picsum.photos/seed/ex${rel.number}/150/150.jpg" alt="${rel.name}" class="relationship-image">
+                                </div>
+                                <div class="text-content">
+                                    <div class="relationship-title">${rel.name}</div>
+                                    <div class="relationship-description">${rel.description}</div>
+                                </div>
+                            </div>
+                            <div class="voice-indicator" id="voice-${rel.number}">🎤</div>
+                        </div>
+                    </td>
+                    <td>${rel.period}</td>
+                    <td>${rel.status}</td>
+                    <td><button onclick="playVoice('${rel.description}')">Listen</button></td>
+                </tr>
+            `;
+        }
+
+        // Populate table
+        function populateTable() {
+            const tbody = document.getElementById('relationships-body');
+            tbody.innerHTML = relationships.map(createRelationshipRow).join('');
+        }
+
+        // Toggle visual effects
+        function toggleEffects(number) {
+            const img = document.querySelector(`#relationships-body tr:nth-child(${number + 1}) .relationship-image`);
+            const container = document.querySelector(`#relationships-body tr:nth-child(${number + 1}) .image-container`);
+            
+            if (Math.random() > 0.5) {
+                img.classList.toggle('hue-shift');
+            } else {
+                img.classList.toggle('saturation-change');
+            }
+            
+            container.classList.add('glow-effect');
+            setTimeout(() => container.classList.remove('glow-effect'), 2000);
+            
+            playVoice(relationships[number - 1].description);
+        }
+
+        // Play AI voice
+        function playVoice(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.8;
+            utterance.pitch = 1.2;
+            utterance.voice = synth.getVoices().find(v => v.name.includes('Female')) || synth.getDefaultVoice();
+            
+            synth.speak(utterance);
+            
+            // Show voice indicator
+            const indicator = document.activeElement.previousElementSibling.querySelector('.voice-indicator');
+            indicator.classList.add('voice-active');
+            setTimeout(() => indicator.classList.remove('voice-active'), 3000);
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            populateTable();
+            
+            // Add custom styles for Z-Axis special treatment
+            const zAxisImg = document.querySelector('#relationships-body tr:nth-child(9) .relationship-image');
+            zAxisImg.style.filter = 'hue-rotate(270deg)';
+            
+            // Preload voices
+            synth.onvoiceschanged = () => {
+                console.log('Voices loaded');
+            };
+        });
+    </script>
+</body>
+</html>
